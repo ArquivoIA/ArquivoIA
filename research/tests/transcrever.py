@@ -1,12 +1,14 @@
-# train/transcrever.py
+# tests/transcrever.py
 # Transcreve uma página nova: segmenta (Kraken) -> separa corpo e margem -> lê cada linha (TrOCR)
 # -> marca para revisão as linhas com pouca confiança -> devolve JSON e .txt no formato das labels.
 #
 # Uso:  python transcrever.py caminho/para/imagem.jpg [outra.jpg ...]
 import os, sys, json
 from PIL import Image
-from kraken import blla
-from inferencia import ler_linha, RAIZ
+## o modelo e o ler_linha estão em train/inference.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "train"))
+from inference import ler_linha, RAIZ
+from kraken_compat import segmentar  # Kraken que também funciona no Windows
 
 LIMIAR = 0.8  # abaixo disto a linha fica com "rever": true
 SAIDA = os.path.join(RAIZ, "outputs")
@@ -26,12 +28,12 @@ uniao = lambda cs: (min(c[0] for c in cs), min(c[1] for c in cs),
 def transcrever_pagina(img, limiar=LIMIAR):
     """img: PIL.Image. Devolve um dict com as linhas (corpo + margem), confianças e o que rever."""
     img = img.convert("RGB")
-    caixas = [bbox(l.boundary) for l in blla.segment(img).lines]
+    caixas = [bbox(l.boundary) for l in segmentar(img).lines]
     if not caixas:
         return {"lado_margem": None, "n_linhas": 0, "n_rever": 0, "linhas": [],
                 "aviso": "nenhuma linha detetada"}
 
-    ## mesma lógica do segmentar.py: a coluna do corpo vem das linhas largas
+    ## mesma lógica do segmentation.py: a coluna do corpo vem das linhas largas
     larg_max = max(c[2] - c[0] for c in caixas)
     largas = [c for c in caixas if c[2] - c[0] > 0.5 * larg_max]
     x0, x1 = min(c[0] for c in largas), max(c[2] for c in largas)
@@ -87,18 +89,21 @@ def para_txt(res):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit("Uso: python transcrever.py imagem.jpg [outra.jpg ...]")
+    ## a consola do Windows pode não ser UTF-8: evita erro ao imprimir acentos/emojis
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     os.makedirs(SAIDA, exist_ok=True)
 
     for caminho in sys.argv[1:]:
         res = transcrever_pagina(Image.open(caminho))
         nome = os.path.splitext(os.path.basename(caminho))[0]
 
-        json.dump(res, open(os.path.join(SAIDA, f"{nome}.json"), "w", encoding="utf-8"),
-                  ensure_ascii=False, indent=1)
-        open(os.path.join(SAIDA, f"{nome}.txt"), "w", encoding="utf-8").write(para_txt(res))
+        with open(os.path.join(SAIDA, f"{nome}.json"), "w", encoding="utf-8") as fp:
+            json.dump(res, fp, ensure_ascii=False, indent=1)
+        with open(os.path.join(SAIDA, f"{nome}.txt"), "w", encoding="utf-8") as fp:
+            fp.write(para_txt(res))
 
         print(f"✅ {caminho}: {res['n_linhas']} linhas, {res['n_rever']} para rever "
-              f"-> outputs/{nome}.json e outputs/{nome}.txt")
+              f"-> {os.path.join(SAIDA, nome)}.json e .txt")
         for e in res["linhas"]:
             if e["rever"]:
                 print(f"   ⚠️ linha {e['linha']}: [{e['margem']}] {e['corpo']}")

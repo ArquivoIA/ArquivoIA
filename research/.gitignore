@@ -1,2 +1,6 @@
 data/*
 dataset
+# modelos treinados são grandes; o blla.pt (5 MB) é preciso no Windows
+models/*
+!models/blla.pt
+__pycache__/

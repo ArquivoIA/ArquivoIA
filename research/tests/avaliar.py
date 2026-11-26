@@ -1,24 +1,28 @@
-# train/avaliar.py
+# tests/avaliar.py
 # Avalia o modelo treinado nas linhas de TESTE (só originais, sem augmentation).
 # Mostra o CER do corpo e da margem, se a confiança separa bem as linhas boas das más,
 # e as piores linhas. Guarda tudo em data/csv/avaliacao.json.
-import os, json
+import os, sys, json
 import jiwer
 from PIL import Image
-from inferencia import ler_linha, RAIZ
+## o modelo e o ler_linha estão em train/inference.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "train"))
+from inference import ler_linha, RAIZ
 
 LIMIAR = 0.8  # abaixo disto a linha vai para revisão humana
 
-split = json.load(open(os.path.join(RAIZ, "data/csv/split.json")))
-linhas = json.load(open(os.path.join(RAIZ, "data/csv/linhas.json"), encoding="utf-8"))
+with open(os.path.join(RAIZ, "data", "csv", "split.json"), encoding="utf-8") as fp:
+    split = json.load(fp)
+with open(os.path.join(RAIZ, "data", "csv", "linhas.json"), encoding="utf-8") as fp:
+    linhas = json.load(fp)
 teste = [l for l in linhas if l["pagina"] in split["test"] and l["variante"] == ""]
 if not teste:
-    raise SystemExit("Nenhuma linha de teste: corre o split.py e o segmentar.py primeiro.")
+    raise SystemExit("Nenhuma linha de teste: corre o split.py e o segmentation.py primeiro.")
 
 ## LER CADA LINHA DE TESTE
 resultados = []
 for k, l in enumerate(teste, 1):
-    img = Image.open(os.path.join(RAIZ, "data/linhas", l["ficheiro"])).convert("RGB")
+    img = Image.open(os.path.join(RAIZ, "data", "linhas", l["ficheiro"])).convert("RGB")
     previsto, conf = ler_linha(img)
     resultados.append({**l, "tipo": l.get("tipo", "corpo"), "previsto": previsto,
                        "confianca": round(conf, 3), "cer": round(jiwer.cer(l["texto"], previsto), 3)})
@@ -51,6 +55,7 @@ for r in sorted(resultados, key=lambda r: -r["cer"])[:10]:
     print(f"     real:     {r['texto']}")
     print(f"     previsto: {r['previsto']}")
 
-saida = os.path.join(RAIZ, "data/csv/avaliacao.json")
-json.dump(resultados, open(saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+saida = os.path.join(RAIZ, "data", "csv", "avaliacao.json")
+with open(saida, "w", encoding="utf-8") as fp:
+    json.dump(resultados, fp, ensure_ascii=False, indent=1)
 print(f"\nResultados guardados em {saida}")

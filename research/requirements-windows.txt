@@ -1,0 +1,51 @@
+# Ambiente para WINDOWS (Python 3.12). O env.yaml não serve no Windows porque o
+# `pip install kraken` falha (o coremltools não existe para Windows).
+#
+# Instalação (numa consola na pasta research/):
+#   conda create -n arquivoia python=3.12 -y
+#   conda activate arquivoia
+#   pip install -r requirements-windows.txt
+#   pip install kraken==6.0.0 --no-deps
+#
+# O kraken é instalado com --no-deps para não puxar o coremltools; as dependências de que
+# precisa estão listadas abaixo. O modelo de segmentação vem de models/blla.pt
+# (ver train/kraken_compat.py).
+#
+# GPU NVIDIA: para o treino usar a placa, instala antes o torch com CUDA:
+#   pip install "torch<2.8" torchvision --index-url https://download.pytorch.org/whl/cu126
+
+# --- projeto ---
+pandas
+matplotlib
+opencv-python
+ipykernel
+jupyterlab
+transformers
+accelerate>=1.1.0
+jiwer
+
+# --- dependências do kraken 6.0.0 (todas menos coremltools) ---
+torch>=2.4.0,<2.8.0
+torchvision>=0.5.0
+numpy~=2.0.0
+scipy~=1.13.0
+scikit-learn~=1.5.0
+scikit-image~=0.24.0
+shapely~=2.0.6
+Pillow>=9.2.0
+lightning~=2.4.0
+torchmetrics>=1.1.0
+threadpoolctl~=3.5.0
+protobuf>=3.0.0
+python-bidi~=0.6.0
+htrmopo~=0.3
+jinja2~=3.0
+jsonschema
+lxml
+requests
+click>=8.1
+regex
+pyarrow
+platformdirs
+rich!=14.1.0
+iso639-lang

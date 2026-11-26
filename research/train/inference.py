@@ -7,7 +7,8 @@ from transformers import TrOCRProcessor, VisionEncoderDecoderModel
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELO = os.path.join(RAIZ, "models", "trocr-final")
 
-device = "mps" if torch.backends.mps.is_available() else "cpu"
+## GPU NVIDIA (Windows/Linux) -> GPU Apple (Mac) -> CPU
+device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 processor = TrOCRProcessor.from_pretrained(MODELO)
 model = VisionEncoderDecoderModel.from_pretrained(MODELO).to(device).eval()
 

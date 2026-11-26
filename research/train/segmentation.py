@@ -1,11 +1,17 @@
 # Segmenta cada página em linhas (Kraken) e associa cada recorte ao texto da label.
 # Usa tanto o CORPO como as NOTAS DE MARGEM para treino.
-import os, re, json
+import os, re, json, time
 from PIL import Image
-from kraken import blla
+from kraken_compat import segmentar  # Kraken que também funciona no Windows
 
-IMGS, LABELS, OUT = "../data/dataset_processed/images", "../data/dataset_processed/labels", "../data/linhas"
+## caminhos a partir da pasta research/ (funciona em Windows/Mac/Linux e de qualquer pasta)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMGS = os.path.join(RAIZ, "data", "dataset_processed", "images")
+LABELS = os.path.join(RAIZ, "data", "dataset_processed", "labels")
+OUT = os.path.join(RAIZ, "data", "linhas")
+CSV = os.path.join(RAIZ, "data", "csv")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(CSV, exist_ok=True)
 
 ## SEPARADOR ENTRE MARGEM E CORPO NAS LABELS: tab ou 3+ espaços (espaçamento de alinhamento)
 SEP = re.compile(r"\t| {3,}")
@@ -16,10 +22,12 @@ def ler_label(path):
     corpo[i] e margem[i] são o texto da linha i; margem[i] == "" se não houver nota.
     lado é "esquerda" ou "direita" (onde estão as notas de margem nesta página)."""
     linhas = []
-    for l in open(path, encoding="utf-8"):
-        campos = [c.strip() for c in SEP.split(l.rstrip("\n")) if c.strip()]
-        if campos:
-            linhas.append(campos)
+    ## utf-8-sig ignora o BOM que o Bloco de Notas do Windows às vezes põe; rstrip tira \n e \r\n
+    with open(path, encoding="utf-8-sig") as fp:
+        for l in fp:
+            campos = [c.strip() for c in SEP.split(l.rstrip("\r\n")) if c.strip()]
+            if campos:
+                linhas.append(campos)
 
     ## de que lado está a margem? (a nota de margem é o campo mais curto)
     duplas = [c for c in linhas if len(c) >= 2]
@@ -51,14 +59,22 @@ if __name__ == "__main__":
     manifesto, falhas, avisos = [], [], []
     originais = [f for f in os.listdir(IMGS) if re.fullmatch(r"image_\d+\.jpg", f)]
 
-    for f in sorted(originais, key=lambda x: int(re.findall(r"\d+", x)[0])):
+    originais = sorted(originais, key=lambda x: int(re.findall(r"\d+", x)[0]))
+    total = len(originais)
+    print(f"{total} páginas para segmentar", flush=True)
+    t_inicio = time.time()
+
+    for idx, f in enumerate(originais, 1):
         n = re.findall(r"\d+", f)[0]
+        t0 = time.time()
+        print(f"[{idx}/{total}] {f}: a segmentar...", end=" ", flush=True)
         corpo, margem, lado = ler_label(os.path.join(LABELS, f"label_{n}.txt"))
 
-        seg = blla.segment(Image.open(os.path.join(IMGS, f)).convert("RGB"))
+        seg = segmentar(Image.open(os.path.join(IMGS, f)).convert("RGB"))
         caixas = [bbox(l.boundary) for l in seg.lines]
         if not caixas:
             falhas.append((f, "sem linhas detetadas"))
+            print("FALHA: sem linhas detetadas", flush=True)
             continue
 
         ## A COLUNA DO CORPO é definida pelas linhas largas
@@ -73,6 +89,7 @@ if __name__ == "__main__":
 
         if len(corpo_cx) != len(corpo):
             falhas.append((f, "corpo", len(corpo_cx), len(corpo)))
+            print(f"FALHA: {len(corpo_cx)} linhas detetadas vs {len(corpo)} na label ({time.time() - t0:.1f}s)", flush=True)
             continue
 
         pares = [(c, corpo[i], "corpo", i) for i, c in enumerate(corpo_cx)]
@@ -104,7 +121,11 @@ if __name__ == "__main__":
                 manifesto.append({"pagina": n, "variante": var, "ficheiro": nome,
                                   "texto": texto, "tipo": tipo, "linha": i})
 
-    json.dump(manifesto, open("../data/csv/linhas.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(f"ok: {len(corpo_cx)} corpo + {len(por_linha)} margem ({time.time() - t0:.1f}s)", flush=True)
+
+    print(f"\nconcluído em {(time.time() - t_inicio) / 60:.1f} min", flush=True)
+    with open(os.path.join(CSV, "linhas.json"), "w", encoding="utf-8") as fp:
+        json.dump(manifesto, fp, ensure_ascii=False, indent=1)
 
     n_corpo = sum(m["tipo"] == "corpo" and m["variante"] == "" for m in manifesto)
     n_margem = sum(m["tipo"] == "margem" and m["variante"] == "" for m in manifesto)
