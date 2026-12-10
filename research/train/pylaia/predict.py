@@ -28,12 +28,40 @@ from train import INFO, SYMS, comando, configuracao, juntar, melhor_epoca, Monit
 
 ## ---------------------------------------------------------------- CHECKPOINT
 
+def melhor_do_checkpoint(ckpts):
+    """O melhor checkpoint segundo o próprio treino: cada .ckpt guarda o estado do ModelCheckpoint
+    (best_model_path / best_model_score). Lê-se o mais recente. Mais fiável do que o metrics.csv,
+    que durante o treino só é escrito de vez em quando."""
+    try:
+        import warnings
+        warnings.filterwarnings("ignore", message="No audio backend is available")  ## torchaudio, inofensivo
+        import torch
+        recente = max(ckpts, key=os.path.getmtime)
+        estado = torch.load(recente, map_location="cpu")
+        for cb in (estado.get("callbacks") or {}).values():
+            if isinstance(cb, dict) and cb.get("best_model_path"):
+                nome = os.path.basename(str(cb["best_model_path"]).replace("\\", "/"))
+                caminho = [c for c in ckpts if os.path.basename(c) == nome]
+                score = cb.get("best_model_score")
+                score = float(score) if score is not None else None
+                if caminho:
+                    m = re.search(r"epoch=(\d+)", nome)
+                    return caminho[0], {"va_cer": score, "epoca": m.group(1) if m else None,
+                                        "va_wer": None, "epocas_treinadas": None}
+    except Exception as e:
+        print(f"⚠️ Não consegui ler o melhor checkpoint dos .ckpt ({e}); uso o metrics.csv")
+    return None, None
+
+
 def escolher_checkpoint(exp):
-    """O checkpoint da época com melhor va_cer (pelo metrics.csv). Se não o encontrar,
-    devolve None e o PyLaia escolhe o melhor checkpoint sozinho."""
+    """O checkpoint com melhor va_cer: primeiro pelo estado guardado nos .ckpt, depois pelo
+    metrics.csv. Se não o encontrar, devolve None e o PyLaia escolhe sozinho."""
     ckpts = glob.glob(os.path.join(exp, "**", "*.ckpt"), recursive=True)
     if not ckpts:
         raise SystemExit(f"❌ Não há checkpoints em {exp}. Treina primeiro:  python train\\pylaia\\train.py")
+    ckpt, melhor = melhor_do_checkpoint(ckpts)
+    if ckpt:
+        return ckpt, melhor
     melhor = melhor_epoca(exp)
     if melhor and melhor["epoca"] is not None:
         epoca = str(int(float(melhor["epoca"])))
@@ -112,7 +140,8 @@ if __name__ == "__main__":
     else:
         ckpt, melhor = escolher_checkpoint(exp)
     if melhor:
-        print(f"-> Melhor época no treino: {melhor['epoca']} (va_cer {melhor['va_cer']:.1%})")
+        cer = f"va_cer {melhor['va_cer']:.1%}" if melhor.get("va_cer") is not None else "va_cer ?"
+        print(f"-> Melhor época no treino: {melhor['epoca']} ({cer})")
     print(f"-> Checkpoint: {ckpt or 'o melhor, escolhido pelo PyLaia'}")
 
     ## linhas do conjunto: id (nome do recorte sem extensão) -> linha do linhas.json
