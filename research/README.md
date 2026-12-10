@@ -1,80 +1,212 @@
-# Research — Processamento de Dados
+# Research — HTR de registos paroquiais
 
-O notebook [`limpeza-dados.ipynb`](limpeza-dados.ipynb) prepara o dataset de registos paroquiais (batismos, casamentos e óbitos) para o treino:
+Reconhecimento de texto manuscrito (HTR) em registos paroquiais portugueses (batismos, casamentos e óbitos). Compara dois modelos treinados com **os mesmos dados e o mesmo split**:
 
-1. **Organização**: junta as imagens e labels de todos os registos numa só pasta, com nomes sequenciais (`image_N.jpg` / `label_N.txt`), e gera um CSV de mapeamento.
-2. **Data augmentation**: cria 4 variações de brilho e contraste de cada imagem, com a label correspondente.
+- **TrOCR** (baseline, Transformer), no ambiente `arquivoia`.
+- **PyLaia** (CNN + BLSTM + CTC), no ambiente `pylaia`.
 
-## Pré-requisitos
+## Estrutura
 
-- [Anaconda](https://www.anaconda.com/download) ou Miniconda instalado
-- VS Code com as extensões **Python** e **Jupyter** (ou usa o Jupyter Lab)
-
-## 1. Criar o ambiente
-
-Dentro da pasta `research/`:
-
-```bash
-conda env create -f env.yaml
+```text
+research/
+├── env/                     ambientes e versões
+│   ├── arquivoia.yaml           dependências do env arquivoia
+│   ├── pylaia.yaml              dependências do env pylaia (torch 1.13.1 + CUDA 11.7)
+│   ├── versoes_env.py           mostra as versões instaladas e gera o lock
+│   └── lock/                    <env>.yaml com as versões fixadas (gerado pelo versoes_env.py)
+│
+├── pipeline/                comum aos dois modelos (env arquivoia)
+│   ├── paths.py                 TODOS os caminhos e a regra treino/val/teste
+│   ├── limpeza_dados.py         1. organiza as páginas + data augmentation
+│   ├── kraken_compat.py         Kraken que também funciona no Windows
+│   ├── segmentation.py          2. páginas -> recortes das linhas + linhas.json
+│   └── split.py                 3. páginas -> train / val / test (split.json)
+│
+├── train/
+│   ├── trocr/    train.py  hp_search.py  predict.py  transcrever.py     (env arquivoia)
+│   └── pylaia/   check_cuda.py  prepare_dataset.py  train.py  predict.py   (env pylaia)
+│
+├── evaluation/avaliar.py    compara os modelos a partir das previsões (env arquivoia)
+│
+├── dataset/   (fora do git)  páginas originais: dataset/<Tipo>/<registo>/{images,labels}
+├── data/      (fora do git)  tudo o que o pipeline gera
+├── models/    (fora do git)  checkpoints; só o blla.pt (segmentação do Kraken) está no git
+└── results/   (fora do git)  predictions_<modelo>_<conjunto>.tsv e avaliacao_<conjunto>.json
 ```
 
-Isto cria um ambiente chamado `arquivoia` com tudo o que o notebook precisa. Só é preciso fazê-lo uma vez.
+O `limpeza-dados.ipynb` faz o mesmo que o `pipeline/limpeza_dados.py`, em versão notebook.
 
-Se o `env.yaml` for alterado mais tarde, atualiza o ambiente com:
+**Regras dos dados.** São garantidas pelo `conjunto()` do `pipeline/paths.py`:
+- O split é feito **por página**, por isso as linhas de uma página nunca aparecem em dois conjuntos. É também estratificado por registo (livro).
+- As **variações da augmentation entram só no treino**. A validação e o teste usam só as imagens originais.
+- O `data/csv/split.json` é o **mesmo para os dois modelos**. Depois de o gerar, não o voltes a gerar a meio da comparação.
 
-```bash
-conda env update -f env.yaml --prune
+Para guardar os dados noutro disco: `set ARQUIVOIA_DATA=D:\arquivoia\data`.
+
+## Correr tudo (Windows)
+
+No Anaconda Prompt, corre estes comandos por ordem. Se um falhar, corrige o problema e continua a partir desse comando. As secções seguintes explicam cada passo.
+
+```bat
+cd C:\caminho\para\ArquivoIA\research
+
+REM ---- 1. Dados (env arquivoia)
+conda activate arquivoia
+python pipeline\limpeza_dados.py
+python pipeline\segmentation.py
+python pipeline\split.py
+
+REM ---- 2. TrOCR (env arquivoia)
+python train\trocr\train.py
+python train\trocr\predict.py test
+
+REM ---- 3. PyLaia (env pylaia)
+conda activate pylaia
+python train\pylaia\check_cuda.py
+python train\pylaia\prepare_dataset.py --altura 64
+python train\pylaia\train.py
+python train\pylaia\predict.py
+
+REM ---- 4. Comparar (env arquivoia)
+conda activate arquivoia
+python evaluation\avaliar.py trocr pylaia
 ```
 
-## 2. Colocar os dados
+No fim, guarda as versões dos ambientes (secção 1).
 
-A pasta `data/` não está no git, por isso tens de copiar os dados à mão para esta estrutura:
+## 1. Ambientes
 
+Criar os ambientes (na pasta `research\`):
+
+```bat
+conda env create -f env\arquivoia.yaml
+conda env create -f env\pylaia.yaml
 ```
-research/data/dataset/
+
+Depois de instalar ou atualizar pacotes, guarda as versões fixadas. Tens de ativar cada env antes:
+
+```bat
+conda activate arquivoia
+python env\versoes_env.py --yaml      &REM -> env\lock\arquivoia.yaml
+
+conda activate pylaia
+python env\versoes_env.py --yaml      &REM -> env\lock\pylaia.yaml
+```
+
+Sem `--yaml`, o script só mostra a tabela das versões instaladas. Avisa também quando uma versão instalada é diferente da que o yaml pede.
+
+Para recriar um ambiente exatamente com essas versões:
+
+```bat
+conda env create -f env\lock\pylaia.yaml
+```
+
+## 2. Dados de entrada
+
+Copia as páginas para `dataset\`:
+
+```text
+dataset/
 ├── Batismos/
 │   └── <registo>/          ex: podentes-1910
 │       ├── images/         .jpg / .jpeg / .png
 │       └── labels/         .txt (mesmo nome da imagem)
-├── Casamentos/
-│   └── <registo>/...
-└── Óbitos/
-    └── <registo>/...
+├── Casamentos/<registo>/...
+└── Obitos/<registo>/...
 ```
 
-- Cada label tem de ter o mesmo nome que a sua imagem (`podentes-001.jpg` ↔ `podentes-001.txt`). O padrão `xxx-image-001.jpg` ↔ `xxx-label-001.txt` também é aceite.
-- Para acrescentar um registo novo, basta criar a pasta dentro do tipo certo, com as subpastas `images/` e `labels/`.
+- Cada label tem o mesmo nome que a sua imagem (`podentes-001.jpg` ↔ `podentes-001.txt`). Também é aceite `xxx-image-001.jpg` ↔ `xxx-label-001.txt`.
+- Formato de cada linha da label: `margem esquerda <TAB> corpo <TAB> margem direita`. Os campos vazios contam: uma linha só com nota de margem não é uma linha do corpo.
 
-## 3. Correr o notebook
+## 3. Pipeline (Anaconda Prompt, na pasta `research\`)
 
-### No VS Code
-
-1. Abre `limpeza-dados.ipynb`.
-2. Clica em **Select Kernel** (canto superior direito) → **Python Environments** → `arquivoia`.
-3. Clica em **Run All**.
-
-### No Jupyter Lab
-
-```bash
+```bat
 conda activate arquivoia
-jupyter lab
+python pipeline\limpeza_dados.py      &REM data\dataset_processed\ + augmentation
+python pipeline\segmentation.py       &REM data\linhas\ + data\csv\linhas.json  (~15 s/página na 1.ª vez)
+python pipeline\split.py              &REM data\csv\split.json
 ```
 
-Abre `limpeza-dados.ipynb` e escolhe **Run → Run All Cells**.
+O `segmentation.py` guarda as caixas do Kraken em `data\seg_cache\`, por isso voltar a correr demora segundos. Usa `--refazer` para segmentar tudo de novo. No fim, o script lista as páginas que não conseguiu alinhar com a label.
 
-> As células têm de correr por ordem, porque a primeira define as pastas usadas pelas restantes.
+## 4. TrOCR (env arquivoia)
 
-## 4. Resultado
+```bat
+python train\trocr\hp_search.py       &REM opcional: Optuna (copiar os melhores valores para o train.py)
+python train\trocr\train.py           &REM -> models\trocr-final\
+python train\trocr\predict.py test    &REM -> results\predictions_trocr_test.tsv
+```
 
-| Caminho | Conteúdo |
+`python train\trocr\transcrever.py pagina.jpg` transcreve uma página nova para `outputs\`.
+
+## 5. PyLaia (env pylaia)
+
+```bat
+conda activate pylaia
+python train\pylaia\check_cuda.py
+python train\pylaia\prepare_dataset.py                &REM altura 128 px (por omissão)
+python train\pylaia\prepare_dataset.py --altura 64    &REM outra altura: reconverte tudo
+```
+
+O `prepare_dataset.py` gera tudo o que o PyLaia precisa em `data\pylaia\`:
+
+| Ficheiro | Conteúdo |
 |---|---|
-| `data/dataset_formated/images/` | `image_1.jpg`, `image_2.jpg`, … e as variações `image_1_1_1.jpg`, … |
-| `data/dataset_formated/labels/` | `label_1.txt`, `label_2.txt`, … e as variações `label_1_1_1.txt`, … |
-| `data/csv/mapping.csv` | Correspondência `image` ↔ `annotation_image` |
+| `images\<id>.png` | cada linha em tons de cinzento, com altura fixa e a proporção mantida |
+| `syms.txt` | `<ctc> 0`, `<space> 1` e um símbolo por linha |
+| `train.txt` | `<id> s í m b o l o s`, com as variações da augmentation |
+| `val.txt`, `test.txt` | só as imagens originais |
+| `val_ids.txt`, `test_ids.txt` | lista de ids para o `pylaia-htr-decode-ctc` |
+| `info.json` | a altura usada, o nº de símbolos e o nº de linhas e páginas de cada conjunto |
 
-A numeração é contínua entre os tipos, pela ordem **batismos → casamentos → óbitos**.
+- O `<id>` é o nome do recorte sem extensão (ex: `p21_corpo_l00`).
+- Ao PyLaia passa-se `data\pylaia\images` como `img_dirs` e a mesma altura em `--fixed_input_height`.
+- Só converte as imagens novas ou alteradas, por isso voltar a correr é rápido. Usa `--refazer` para converter todas.
+- Apaga de `images\` as linhas que já não estão em nenhum conjunto.
+- Ignora, com aviso, as linhas com imagem em falta ou corrompida, transcrição vazia, id duplicado ou imagem estreita demais para o texto.
 
-As variações da augmentation são estas:
+### Treino
+
+```bat
+python train\pylaia\train.py                         &REM experiência "base", 1 GPU
+python train\pylaia\train.py --nome lr1e3 --lr 0.001  &REM outra experiência
+python train\pylaia\train.py --continuar             &REM retoma do último checkpoint
+python train\pylaia\train.py --recriar               &REM apaga a experiência e começa de novo
+```
+
+- O script cria o modelo (`pylaia-htr-create-model`) com a altura do `info.json` e treina-o (`pylaia-htr-train-ctc`) com early stopping no `va_cer`.
+- Opções: `--gpus`, `--batch`, `--lr`, `--epocas`, `--paciencia`, `--rnn-units`, `--rnn-layers` e `--sem-augment`.
+- Começa sempre com `--gpus 1`. No Windows, o treino com várias GPUs pode não funcionar.
+- Cada experiência fica em `models\pylaia\<nome>\`:
+  - `create_model.yaml` e `train.yaml`: a configuração completa usada.
+  - `experiment\`: os checkpoints e o `metrics.csv`, com as métricas de cada época.
+  - Os logs do PyLaia.
+  - `resumo.json`: o melhor `va_cer`, a época em que foi atingido, o tempo de treino e a memória máxima de cada GPU.
+- Antes de treinar, o script pergunta ao PyLaia (`--print_config`) que opções esta versão aceita. As que não existirem são ignoradas com um aviso.
+
+### Inferência
+
+```bat
+python train\pylaia\predict.py                          &REM experiência "base", conjunto de teste
+python train\pylaia\predict.py --nome lr1e3 --conjunto val
+python train\pylaia\predict.py --checkpoint models\pylaia\base\experiment\xxx.ckpt
+```
+
+- Usa por omissão o checkpoint da época com melhor `va_cer`, lido do `metrics.csv` do treino.
+- Descodifica com o `pylaia-htr-decode-ctc` e grava `results\predictions_pylaia_<conjunto>.tsv`, no mesmo formato do TrOCR, com a confiança de cada linha.
+- Guarda também a saída original do PyLaia em `results\pylaia_<conjunto>_raw.txt`.
+- Mostra um CER/WER rápido, o tempo de inferência e a memória GPU máxima. Estes valores ficam também em `models\pylaia\<nome>\predict_<conjunto>.json`.
+
+## 6. Comparar (env arquivoia)
+
+```bat
+conda activate arquivoia
+python evaluation\avaliar.py trocr pylaia
+```
+
+Antes de calcular, normaliza o texto real e as previsões da mesma forma: acentos em NFC e espaços simples. Mostra o CER e o WER (global, corpo e margem), as piores linhas de cada modelo e uma tabela de comparação. Os resultados ficam em `results\avaliacao_test.json`.
+
+## Augmentation
 
 | Sufixo | Alteração |
 |---|---|
@@ -82,9 +214,3 @@ As variações da augmentation são estas:
 | `_1_2` | mais clara (brilho +50) |
 | `_2_1` | menos contraste (×0.5) |
 | `_2_2` | mais contraste (×1.5) |
-
-## Notas
-
-- **A célula de organização apaga tudo o que está em `dataset_formated/images` e `dataset_formated/labels`** antes de copiar os ficheiros. Assim, correr o notebook de novo dá sempre um resultado limpo.
-- Pode aparecer o aviso `⚠️ sem label: ...`. Quer dizer que há uma imagem sem `.txt` correspondente: verifica os nomes na pasta `labels/` desse registo.
-- As imagens `.png` são convertidas e guardadas como `.jpg`.

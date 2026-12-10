@@ -6,17 +6,17 @@
 #
 # Solução:
 #   1. Converter UMA VEZ (num Mac/Linux, com o Kraken instalado normalmente) o modelo de
-#      segmentação para um ficheiro PyTorch:      python kraken_compat.py
+#      segmentação para um ficheiro PyTorch:      python pipeline/kraken_compat.py
 #      -> cria research/models/blla.pt
 #   2. No Windows, instalar o Kraken sem o coremltools (ver requirements-windows.txt).
 #      Este módulo substitui o coremltools por um módulo vazio e carrega o modelo do blla.pt.
 #
-# Uso nos outros scripts:   from kraken_compat import segmentar
+# Uso nos outros scripts:   from pipeline.kraken_compat import segmentar
 #                           seg = segmentar(img)      # igual a blla.segment(img)
 import os, sys, types
 
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODELO_PT = os.path.join("models/blla.pt")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pipeline.paths import BLLA as MODELO_PT  # research/models/blla.pt
 
 
 def _falso_coremltools():
@@ -73,7 +73,7 @@ def carregar_modelo():
         m.eval()
         return m
     if not TEM_COREMLTOOLS:
-        raise SystemExit(f"Falta {MODELO_PT}. Gera-o num Mac/Linux com:  python train/kraken_compat.py")
+        raise SystemExit(f"Falta {MODELO_PT}. Gera-o num Mac/Linux com:  python pipeline/kraken_compat.py")
     return _modelo_original()
 
 

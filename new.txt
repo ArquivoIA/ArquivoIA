@@ -1,0 +1,539 @@
+(pylaia) C:\Users\aulas.sj\Desktop\AndreM\DL\research>python train\pylaia\train.py
+-> Dados: {'train': 6125, 'val': 263, 'test': 295} linhas, 90 símbolos, imagens com 64px de altura
+
+-> A criar o modelo (C:\Users\aulas.sj\Desktop\AndreM\DL\research\models\pylaia\base\create_model.yaml)
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+[2026-12-10 00:52:33,275 INFO laia] Arguments: {'syms': 'C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\data\\pylaia\\syms.txt', 'fixed_input_height': 64, 'adaptive_pooling': 'avgpool-16', 'save_model': True, 'common': CommonArgs(seed=74565, train_path='C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\models\\pylaia\\base', model_filename='model', experiment_dirname='experiment', monitor=<Monitor.va_cer: 'va_cer'>, checkpoint=None), 'crnn': CreateCRNNArgs(num_input_channels=1, vertical_text=False, cnn_num_features=[16, 32, 48, 64], cnn_kernel_size=[[3, 3], [3, 3], [3, 3], [3, 3]], cnn_stride=[[1, 1], [1, 1], [1, 1], [1, 1]], cnn_dilation=[[1, 1], [1, 1], [1, 1], [1, 1]], cnn_activation=['LeakyReLU', 'LeakyReLU', 'LeakyReLU', 'LeakyReLU'], cnn_poolsize=[[2, 2], [2, 2], [2, 2], [0, 0]], cnn_dropout=[0.0, 0.0, 0.2, 0.2], cnn_batchnorm=[True, True, True, True], rnn_layers=3, rnn_units=256, rnn_dropout=0.5, rnn_type='LSTM', lin_dropout=0.5)}
+[2026-12-10 00:52:33,284 INFO laia] Installed:
+Global seed set to 74565
+[2026-12-10 00:52:33,324 INFO laia] Model has 4823594 parameters
+
+⚠️ Avisos da configuração:
+    opção 'crnn.use_masks' não existe nesta versão do PyLaia: ignorada
+
+-> A treinar (C:\Users\aulas.sj\Desktop\AndreM\DL\research\models\pylaia\base\train.yaml). Ctrl+C para parar; depois retoma com --continuar.
+
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+[2026-12-10 00:52:40,802 INFO laia] Arguments: {'syms': 'C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\data\\pylaia\\syms.txt', 'img_dirs': ['C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\data\\pylaia\\images'], 'tr_txt_table': 'C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\data\\pylaia\\train.txt', 'va_txt_table': 'C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\data\\pylaia\\val.txt', 'common': CommonArgs(seed=74565, train_path='C:\\Users\\aulas.sj\\Desktop\\AndreM\\DL\\research\\models\\pylaia\\base', model_filename='model', experiment_dirname='experiment', monitor=<Monitor.va_cer: 'va_cer'>, checkpoint=None), 'data': DataArgs(batch_size=16, color_mode=<ColorMode.L: 'L'>, num_workers=0, reading_order=<ReadingOrder.LTR: 'LTR'>), 'train': TrainArgs(delimiters=['<space>'], checkpoint_k=3, resume=False, pretrain=False, freeze_layers=[], early_stopping_patience=30, gpu_stats=False, augment_training=True), 'optimizer': OptimizerArgs(name=<Name.RMSProp: 'RMSProp'>, learning_rate=0.0003, momentum=0.0, weight_l2_penalty=0.0, nesterov=False), 'scheduler': SchedulerArgs(active=True, monitor=<Monitor.va_cer: 'va_cer'>, patience=5, factor=0.1), 'trainer': TrainerArgs(gradient_clip_val=0.0, gradient_clip_algorithm='norm', process_position=0, num_nodes=1, num_processes=1, devices=None, gpus=1, auto_select_gpus=False, tpu_cores=None, ipus=None, progress_bar_refresh_rate=1, overfit_batches=0.0, track_grad_norm=-1, check_val_every_n_epoch=1, fast_dev_run=False, accumulate_grad_batches=1, max_epochs=300, min_epochs=None, max_steps=None, min_steps=None, max_time=None, limit_train_batches=1.0, limit_val_batches=1.0, limit_test_batches=1.0, limit_predict_batches=1.0, val_check_interval=1.0, flush_logs_every_n_steps=100, log_every_n_steps=50, accelerator=None, sync_batchnorm=False, precision=32, weights_summary='top', weights_save_path=None, num_sanity_val_steps=2, truncated_bptt_steps=None, profiler=None, benchmark=False, deterministic=False, reload_dataloaders_every_n_epochs=0, reload_dataloaders_every_epoch=False, replace_sampler_ddp=True, terminate_on_nan=False, prepare_data_per_node=True, plugins=None, amp_backend='native', amp_level='O2', distributed_backend=None, move_metrics_to_cpu=False, multiple_trainloader_mode='max_size_cycle', stochastic_weight_avg=False), 'decode': DecodeArgs(include_img_ids=True, separator=' ', join_string=' ', use_symbols=True, convert_spaces=False, input_space='<space>', output_space=' ', segmentation=None, temperature=1.0, print_line_confidence_scores=False, print_word_confidence_scores=False, use_language_model=False, language_model_path=None, language_model_weight=None, tokens_path=None, lexicon_path=None, unk_token='<unk>', blank_token='<ctc>')}
+[2026-12-10 00:52:40,812 INFO laia] Installed:
+Global seed set to 74565
+[2026-12-10 00:52:40,853 INFO laia.common.loader] Loaded model C:\Users\aulas.sj\Desktop\AndreM\DL\research\models\pylaia\base\model
+[2026-12-10 00:53:12,151 INFO laia.engine.data_module] Training data transforms:
+ToImageTensor(
+  vision.Convert(mode=L),
+  vision.Invert(),
+  vision.RandomBetaAffine(max_offset_ratio=0.2, alpha=2, beta=2),
+  vision.pad_transform(),
+  ToTensor()
+)
+GPU available: True, used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0,1,2,3]
+
+  | Name      | Type     | Params
+---------------------------------------
+0 | model     | LaiaCRNN | 4.8 M
+1 | criterion | CTCLoss  | 0
+---------------------------------------
+4.8 M     Trainable params
+0         Non-trainable params
+4.8 M     Total params
+19.294    Total estimated model params size (MB)
+[2026-12-10 00:53:14,208 WARNING py.warnings] LightningDeprecationWarning: `Trainer.running_sanity_check` has been renamed to `Trainer.sanity_checking` and will be removed in v1.5.
+VA sanity check:   0%|                                                                                              | 0/2 [00:00<?, ?it/s]C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+Could not find "Ã" in the symbols table
+Could not find "Ã" in the symbols table
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+VA sanity check:  50%|███████████████████████████████████████████                                           | 1/2 [00:21<00:21, 21.55s/it]C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+[2026-12-10 00:53:39,851 INFO laia] VA sanity check: 100% 2/2 [00:27<00:00, 0.05it/s, loss=448.3969, cer=98.8%, wer=100.0%]
+[2026-12-10 00:53:39,853 INFO laia] VA sanity check: 100% 2/2 [00:25<00:00, 0.05it/s, loss=448.3969, cer=98.8%, wer=100.0%]
+Global seed set to 74565
+TR - E0:   0%|                                                                                                    | 0/383 [00:00<?, ?it/s]C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.
+  warnings.warn("No audio backend is available.")
+C:\Users\aulas.sj\.conda\envs\pylaia\lib\site-packages\torchaudio\backend\utils.py:62: UserWarning: No audio backend is available.

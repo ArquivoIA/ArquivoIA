@@ -1,6 +1,15 @@
+# dados (ficam só no computador onde se trabalha)
 data/*
 dataset
+
 # modelos treinados são grandes; o blla.pt (5 MB) é preciso no Windows
 models/*
 !models/blla.pt
+
+# previsões e métricas geradas (results/) e transcrições do transcrever.py (outputs/)
+results/*
+!results/.gitkeep
+outputs/
+
 __pycache__/
+.DS_Store
