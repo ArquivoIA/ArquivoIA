@@ -1,0 +1,14 @@
+# só entra na imagem o código (ver api/Dockerfile); dados e modelos ficam de fora
+.git
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+dashboard
+api/modelos
+api/tests
+research/data
+research/dataset
+research/models
+research/results
+research/outputs
+research/*.ipynb

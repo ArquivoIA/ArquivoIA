@@ -2,19 +2,19 @@ name: arquivoia
 channels:
   - conda-forge
 dependencies:
-  - python=3.12
-  - pandas
-  - numpy
-  - matplotlib
-  - opencv
-  - ipykernel
-  - jupyterlab
-  - pytorch
-  - torchvision
-  - pillow
+  - python=3.12.16
+  - pandas=3.1.1
+  - numpy=2.0.2
+  - matplotlib=3.11.2
+  - opencv=5.1.0
+  - ipykernel=7.4.0
+  - jupyterlab=4.6.6
+  - pytorch=2.6.0+cu124
+  - torchvision=0.21.0+cu124
+  - pillow=13.0.0
   - pip
   - pip:
-      - transformers
-      - accelerate>=1.1.0
-      - jiwer
-      - kraken
+      - transformers==4.46.3
+      - accelerate==1.16.0
+      - jiwer==4.0.0
+      - kraken==6.0.0

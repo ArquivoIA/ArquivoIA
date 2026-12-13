@@ -26,7 +26,7 @@ research/
 │   ├── trocr/    train.py  hp_search.py  predict.py  transcrever.py     (env arquivoia)
 │   └── pylaia/   check_cuda.py  prepare_dataset.py  train.py  predict.py   (env pylaia)
 │
-├── evaluation/avaliar.py    compara os modelos a partir das previsões (env arquivoia)
+├── evaluation/   avaliar.py  graficos_trocr.py  revisao.py  pos_correcao.py  graficos_relatorio.py   (env arquivoia)
 │
 ├── dataset/   (fora do git)  páginas originais: dataset/<Tipo>/<registo>/{images,labels}
 ├── data/      (fora do git)  tudo o que o pipeline gera
@@ -59,18 +59,31 @@ python pipeline\split.py
 REM ---- 2. TrOCR (env arquivoia)
 python train\trocr\train.py
 python train\trocr\predict.py test
+python train\trocr\predict.py val
 
 REM ---- 3. PyLaia (env pylaia)
 conda activate pylaia
 python train\pylaia\check_cuda.py
 python train\pylaia\prepare_dataset.py --altura 64
-python train\pylaia\train.py
-python train\pylaia\predict.py
+python train\pylaia\train.py --recriar --workers 4
+python train\pylaia\predict.py --conjunto test
+python train\pylaia\predict.py --conjunto val
 
-REM ---- 4. Comparar (env arquivoia)
+REM ---- 4. Comparar, combinar e rever (env arquivoia)
 conda activate arquivoia
-python evaluation\avaliar.py trocr pylaia
+python evaluation\pos_correcao.py
+python evaluation\avaliar.py trocr pylaia combinado
+python evaluation\graficos_trocr.py
+python evaluation\graficos_relatorio.py
+python evaluation\revisao.py
 ```
+
+- `train.py --recriar` apaga o treino anterior do PyLaia. Para retomar um treino interrompido usa `--continuar --workers 4`.
+- `--workers 4` carrega as imagens em paralelo (cerca de 8x mais rápido). Se der erro no Windows, tira-o.
+- `split.py` mantém o `split.json` que já existe: as páginas de val/test nunca mudam de conjunto, mesmo que a segmentação mude. `--novo` volta a sortear tudo (e obriga a retreinar os modelos).
+- `pos_correcao.py` combina o TrOCR e o PyLaia (usa o PyLaia nas linhas em que o TrOCR inventa texto) e pode corrigir palavras com um léxico das labels de treino. Escolhe as regras na validação e só depois aplica ao teste; grava `results\predictions_combinado_<conjunto>.tsv` e `results\pos_correcao_test.tsv` com as linhas alteradas.
+- `revisao.py` grava `results\revisao_test\index.html`: abre no browser para ver as linhas suspeitas com a imagem e o que cada modelo leu.
+- Sempre que a segmentação mudar, repete tudo a partir de `segmentation.py --refazer` (os recortes, o split e os modelos dependem dela).
 
 No fim, guarda as versões dos ambientes (secção 1).
 

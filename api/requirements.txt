@@ -1,0 +1,9 @@
+flask
+flask-smorest
+gunicorn
+transformers==4.46.3
+kraken==6.0.0
+jiwer==4.0.0
+opencv-python-headless
+pillow
+numpy

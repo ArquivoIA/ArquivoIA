@@ -37,7 +37,11 @@ def melhor_do_checkpoint(ckpts):
         warnings.filterwarnings("ignore", message="No audio backend is available")  ## torchaudio, inofensivo
         import torch
         recente = max(ckpts, key=os.path.getmtime)
-        estado = torch.load(recente, map_location="cpu")
+        ## checkpoint nosso (de confiança): o PyTorch >= 2.6 só abre os do Lightning com weights_only=False
+        try:
+            estado = torch.load(recente, map_location="cpu", weights_only=False)
+        except TypeError:  ## PyTorch antigo, sem o argumento weights_only
+            estado = torch.load(recente, map_location="cpu")
         for cb in (estado.get("callbacks") or {}).values():
             if isinstance(cb, dict) and cb.get("best_model_path"):
                 nome = os.path.basename(str(cb["best_model_path"]).replace("\\", "/"))

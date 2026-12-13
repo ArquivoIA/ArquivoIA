@@ -1,0 +1,16 @@
+# Correr na RAIZ do repositório:
+#   docker compose -f api/docker-compose.yml up --build
+# Porta e pasta dos modelos: api/.env (modelo em api/.env.example)
+# API em http://localhost:<API_PORTA>/docs
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    image: arquivoia-api
+    ports:
+      - "${API_PORTA:-5000}:5000"  ## porta definida no api/.env
+    volumes:
+      ## o zip do research/exportar_modelos.py, descomprimido em api/modelos/
+      - ${MODELOS_DIR:-./modelos/arquivoia-modelos}:/modelos:ro
+    restart: unless-stopped

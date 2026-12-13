@@ -1,0 +1,4 @@
+# modelos exportados (research/exportar_modelos.py): grandes, não vão para o git
+modelos/
+__pycache__/
+.env

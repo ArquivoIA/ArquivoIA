@@ -1,0 +1,16 @@
+# GPU NVIDIA (Linux com nvidia-container-toolkit, ou Windows com Docker Desktop + WSL2):
+#   docker compose -f api/docker-compose.yml -f api/docker-compose.gpu.yml up --build
+services:
+  api:
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cu124
+        PYLAIA_TORCH_INDEX: https://download.pytorch.org/whl/cu117
+    image: arquivoia-api:gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
