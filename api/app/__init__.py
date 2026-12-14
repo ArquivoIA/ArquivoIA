@@ -13,6 +13,13 @@ def create_app(config=Config):
     api.register_blueprint(registos_blp)
     api.register_blueprint(transcricao_blp)
 
+    @app.after_request
+    def cors(resp):  ## deixa o dashboard (dashboard/index.html) chamar a API a partir do browser
+        resp.headers["Access-Control-Allow-Origin"] = app.config.get("CORS_ORIGEM", "*")
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        return resp
+
     @app.get("/")
     def inicio():
         return redirect("/docs")  ## a página inicial abre o Swagger

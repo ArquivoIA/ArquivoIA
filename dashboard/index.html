@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>· ArquivoIA ·</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: #f3e9d2;
+    --papel-escuro: #e7d8b5;
+    --pergaminho: #faf4e4;
+    --tinta: #2b2118;
+    --tinta-suave: #5d4c3b;
+    --sepia: #8a6a43;
+    --linha: #c9b48c;
+    --lacre: #8e2a1f;
+    --lacre-claro: #b8483a;
+    --verde: #4f6b3a;
+    --ambar: #b7832f;
+    --sombra: 0 1px 0 rgba(255,255,255,.6) inset, 0 6px 18px rgba(60,40,20,.18);
+    --serif: "EB Garamond", Garamond, "Times New Roman", Georgia, serif;
+    --titulo: "IM Fell English SC", "EB Garamond", Georgia, serif;
+    --mono: "Courier Prime", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--tinta);
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,.35), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(120,85,40,.18), transparent 55%),
+      repeating-linear-gradient(0deg, rgba(120,90,50,.035) 0 2px, transparent 2px 5px),
+      #e9dcbc;
+    min-height: 100vh;
+  }
+
+  /* ---------- cabeçalho ---------- */
+  header {
+    border-bottom: 3px double var(--sepia);
+    background: linear-gradient(#3a2b1e, #2b2018);
+    color: var(--papel);
+    padding: 18px 32px 14px;
+    display: flex; align-items: center; gap: 22px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  }
+  .selo {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--lacre-claro), var(--lacre) 60%, #5e1a12);
+    display: grid; place-items: center;
+    font-family: var(--titulo); font-size: 24px; color: #f6d9c8;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 3px rgba(0,0,0,.15);
+    flex: none;
+  }
+  header h1 { font-family: var(--titulo); font-weight: normal; font-size: 32px; margin: 0; letter-spacing: .5px; }
+  header p { margin: 2px 0 0; font-style: italic; color: #d8c7a3; font-size: 16px; }
+  .estado {
+    margin-left: auto; display: flex; align-items: center; gap: 10px;
+    font-size: 15px; color: #d8c7a3;
+  }
+  .estado input {
+    font-family: var(--mono); font-size: 14px; width: 210px;
+    background: #1f1711; color: var(--papel); border: 1px solid #6b5640; padding: 6px 8px; border-radius: 3px;
+  }
+  .ponto { width: 11px; height: 11px; border-radius: 50%; background: #777; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+  .ponto.ok { background: #8fbf5a; }
+  .ponto.erro { background: #d9534f; }
+
+  main {
+    display: grid; grid-template-columns: 380px 1fr; gap: 26px;
+    padding: 26px 32px 40px; max-width: 1600px; margin: 0 auto;
+  }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+
+  /* ---------- fichas ---------- */
+  .ficha {
+    background: var(--pergaminho);
+    border: 1px solid var(--linha);
+    box-shadow: var(--sombra);
+    padding: 20px 22px;
+    position: relative;
+  }
+  .ficha + .ficha { margin-top: 22px; }
+  .ficha h2 {
+    font-family: var(--titulo); font-weight: normal; font-size: 22px;
+    margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--linha);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .ficha h2 .cota { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--sepia); }
+
+  /* zona de entrega */
+  .entrega {
+    border: 2px dashed var(--sepia);
+    background: repeating-linear-gradient(45deg, rgba(138,106,67,.04) 0 10px, transparent 10px 20px);
+    padding: 26px 14px; text-align: center; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .entrega:hover, .entrega.sobre { background: var(--papel-escuro); border-color: var(--lacre); }
+  .entrega .icone { font-size: 38px; line-height: 1; color: var(--sepia); }
+  .entrega strong { display: block; margin-top: 6px; font-weight: 600; }
+  .entrega small { color: var(--tinta-suave); font-style: italic; }
+  .miniatura { margin-top: 12px; display: none; text-align: center; }
+  .miniatura img { max-width: 100%; max-height: 180px; border: 1px solid var(--linha); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .miniatura div { font-family: var(--mono); font-size: 13px; color: var(--tinta-suave); margin-top: 6px; word-break: break-all; }
+
+  /* modos */
+  .modos { display: grid; gap: 10px; margin: 16px 0; }
+  .modo {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid var(--linha); background: #fffaf0; padding: 10px 12px; cursor: pointer;
+  }
+  .modo:has(input:checked) { border-color: var(--lacre); background: #fbefe2; box-shadow: inset 4px 0 0 var(--lacre); }
+  .modo input { accent-color: var(--lacre); margin-top: 5px; }
+  .modo b { font-weight: 600; }
+  .modo span { display: block; font-size: 15px; color: var(--tinta-suave); }
+
+  button {
+    font-family: var(--titulo); font-size: 19px; letter-spacing: .5px;
+    background: linear-gradient(var(--lacre-claro), var(--lacre));
+    color: #fbeee3; border: 1px solid #5e1a12; padding: 10px 18px; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,.25);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secundario {
+    background: #fffaf0; color: var(--tinta); border-color: var(--linha);
+    font-family: var(--serif); font-size: 15px; padding: 6px 12px; box-shadow: none;
+  }
+  button.secundario:hover { background: var(--papel-escuro); }
+  #transcrever { width: 100%; }
+
+  .aviso { margin-top: 12px; font-size: 15px; color: var(--lacre); min-height: 1em; }
+
+  /* métricas dos modelos */
+  table.registo { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.registo th, table.registo td { padding: 5px 6px; border-bottom: 1px dotted var(--linha); text-align: right; }
+  table.registo th:first-child, table.registo td:first-child { text-align: left; }
+  table.registo th { font-weight: 600; color: var(--tinta-suave); font-style: italic; }
+  table.registo tr.destaque td { color: var(--lacre); font-weight: 600; }
+  .nota { font-size: 14px; color: var(--tinta-suave); font-style: italic; margin-top: 8px; }
+
+  /* ---------- área de leitura ---------- */
+  .vazio {
+    text-align: center; padding: 70px 20px; color: var(--tinta-suave);
+  }
+  .vazio .grande { font-family: var(--titulo); font-size: 30px; color: var(--sepia); }
+
+  .sumario {
+    display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: baseline;
+    padding: 10px 0 14px; border-bottom: 1px solid var(--linha); margin-bottom: 14px;
+  }
+  .sumario .dado { font-size: 15px; color: var(--tinta-suave); }
+  .sumario .dado b { font-size: 22px; color: var(--tinta); font-weight: 600; margin-right: 4px; }
+  .sumario .acoes { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .leitura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; }
+  @media (max-width: 1300px) { .leitura { grid-template-columns: 1fr; } }
+
+  .folio {
+    position: relative; background: #d9c7a0; padding: 10px; border: 1px solid var(--linha);
+    align-self: start; position: sticky; top: 14px;
+  }
+  .folio .moldura { position: relative; line-height: 0; }
+  .folio img { width: 100%; display: block; }
+  .folio svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .folio rect { fill: rgba(79,107,58,.08); stroke: var(--verde); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .folio rect.rever { fill: rgba(183,131,47,.14); stroke: var(--ambar); }
+  .folio rect.margem { stroke-dasharray: 6 4; }
+  .folio rect.ativa { fill: rgba(142,42,31,.18); stroke: var(--lacre); stroke-width: 3; }
+  .folio .sem-imagem { line-height: 1.4; padding: 40px 10px; text-align: center; font-style: italic; color: var(--tinta-suave); }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--tinta-suave); margin-top: 8px; line-height: 1.3; }
+  .legenda i { display: inline-block; width: 14px; height: 10px; border: 2px solid; margin-right: 4px; vertical-align: -1px; }
+
+  .separadores { display: flex; gap: 4px; border-bottom: 1px solid var(--linha); margin-bottom: 12px; }
+  .separadores button {
+    font-family: var(--serif); font-size: 16px; background: transparent; color: var(--tinta-suave);
+    border: 1px solid transparent; border-bottom: none; box-shadow: none; padding: 6px 14px;
+  }
+  .separadores button.ativo { background: #fffaf0; border-color: var(--linha); color: var(--tinta); margin-bottom: -1px; }
+
+  .linhas { list-style: none; margin: 0; padding: 0; }
+  .grupo {
+    font-family: var(--titulo); color: var(--sepia); font-size: 17px; margin: 14px 0 6px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .grupo:first-child { margin-top: 0; }
+  .ln {
+    display: grid; grid-template-columns: 44px 1fr 92px; gap: 10px; align-items: start;
+    padding: 7px 6px; border-bottom: 1px dotted var(--linha);
+  }
+  .ln:hover, .ln.ativa { background: #fbefe2; }
+  .ln .num { font-family: var(--mono); font-size: 13px; color: var(--sepia); padding-top: 4px; }
+  .ln .texto {
+    font-size: 19px; line-height: 1.4; outline: none; min-height: 1.4em; padding: 0 4px;
+    border-radius: 2px;
+  }
+  .ln .texto:focus { background: #fffdf6; box-shadow: 0 0 0 1px var(--sepia); }
+  .ln .texto.editada { border-left: 3px solid var(--verde); }
+  .ln.rever .texto { text-decoration: underline wavy rgba(183,131,47,.7); text-underline-offset: 5px; }
+  .ln .alt { grid-column: 2 / 3; font-size: 14px; color: var(--tinta-suave); line-height: 1.5; }
+  .ln .alt span { font-family: var(--mono); font-size: 12px; padding: 0 5px; border: 1px solid var(--linha); margin-right: 6px; }
+  .ln .alt span.esc { border-color: var(--lacre); color: var(--lacre); }
+  .conf { text-align: right; font-family: var(--mono); font-size: 13px; color: var(--tinta-suave); padding-top: 4px; }
+  .barra { height: 5px; background: var(--papel-escuro); margin-top: 4px; }
+  .barra div { height: 100%; background: var(--verde); }
+  .rever .barra div { background: var(--ambar); }
+  .carimbo {
+    display: inline-block; margin-top: 4px; font-family: var(--titulo); font-size: 12px; color: var(--ambar);
+    border: 1.5px solid var(--ambar); padding: 0 5px; transform: rotate(-4deg);
+  }
+
+  .texto-corrido {
+    white-space: pre-wrap; font-size: 20px; line-height: 1.7; padding: 18px 22px;
+    background:
+      repeating-linear-gradient(transparent 0 calc(1.7em - 1px), rgba(138,106,67,.25) calc(1.7em - 1px) 1.7em),
+      #fffaf0;
+    border: 1px solid var(--linha); min-height: 200px;
+  }
+  pre.json { font-family: var(--mono); font-size: 13px; background: #2b2018; color: #e9dcbc; padding: 14px; overflow: auto; max-height: 70vh; margin: 0; }
+
+  /* carregamento */
+  .espera { text-align: center; padding: 70px 20px; }
+  .pena { font-size: 46px; display: inline-block; animation: escrever 1.2s ease-in-out infinite; }
+  @keyframes escrever { 0%,100% { transform: translate(0,0) rotate(-10deg); } 50% { transform: translate(18px,4px) rotate(4deg); } }
+  .espera .relogio { font-family: var(--mono); font-size: 26px; margin-top: 10px; }
+  .espera p { color: var(--tinta-suave); font-style: italic; }
+
+  footer { text-align: center; font-size: 14px; color: var(--tinta-suave); font-style: italic; padding-bottom: 24px; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="selo">A</div>
+  <div>
+    <h1>· ArquivoIA ·</h1>
+    <p>Transcrição automática de registos</p>
+  </div>
+</header>
+
+<main>
+  <!-- ======= coluna esquerda: pedido ======= -->
+  <section>
+    <div class="ficha">
+      <h2>Pedido de leitura <span class="cota">Fl. nova</span></h2>
+
+      <div class="entrega" id="entrega" tabindex="0">
+        <div class="icone">❦</div>
+        <strong>Arraste o que deseja transcrever</strong>
+        <small>ou clique para escolher · jpg, png, tif, bmp</small>
+        <input type="file" id="ficheiro" accept=".jpg,.jpeg,.png,.tif,.tiff,.bmp" hidden>
+      </div>
+      <div class="miniatura" id="miniatura"><img alt=""><div></div></div>
+
+      <div class="modos">
+        <label class="modo">
+          <input type="radio" name="modo" value="combinado" checked>
+          <div><b>TrOCR + PyLaia combinados</b>
+            <span>Escolhe o melhor modelo por linha e funde palavras · CER 12,2%</span></div>
+        </label>
+        <label class="modo">
+          <input type="radio" name="modo" value="trocr">
+          <div><b>Só TrOCR</b>
+            <span>Mais rápido, um único modelo · CER 13,5%</span></div>
+        </label>
+      </div>
+
+      <button id="transcrever" disabled>Transcrever</button>
+      <div class="aviso" id="aviso"></div>
+    </div>
+
+
+  </section>
+
+  <!-- ======= coluna direita: resultado ======= -->
+  <section class="ficha" id="painel">
+    <div class="vazio" id="vazio">
+      <div class="grande">Nenhum ficheiro transcrito  </div>
+      <p>Escolha uma página à esquerda e carregue em <em>Transcrever</em>.<br>
+         As linhas aparecem aqui, assinaladas na imagem, com a confiança de cada uma.</p>
+    </div>
+
+    <div class="espera oculto" id="espera">
+      <div class="pena">✒</div>
+      <div class="relogio" id="relogio">0:00</div>
+      <p id="esperaTexto">A segmentar as linhas e a ler a página…<br>
+         Em CPU demora cerca de 1 minuto (o primeiro pedido carrega os modelos).</p>
+    </div>
+
+    <div class="oculto" id="resultado">
+      <h2>Transcrição <span class="cota" id="cota"></span></h2>
+      <div class="sumario">
+        <div class="dado"><b id="rLinhas">0</b>linhas</div>
+        <div class="dado"><b id="rRever">0</b>a rever</div>
+        <div class="dado"><b id="rConf">–</b>confiança média</div>
+        <div class="dado"><b id="rTempo">–</b>segundos</div>
+        <div class="acoes">
+          <button class="secundario" id="copiar">Copiar texto</button>
+          <button class="secundario" id="baixarTxt">Guardar .txt</button>
+          <button class="secundario" id="baixarJson">Guardar .json</button>
+        </div>
+      </div>
+
+      <div class="leitura">
+        <div class="folio" id="folio">
+          <div class="moldura" id="moldura"></div>
+          <div class="legenda">
+            <span><i style="border-color:var(--verde)"></i>corpo</span>
+            <span><i style="border-color:var(--verde);border-style:dashed"></i>margem</span>
+            <span><i style="border-color:var(--ambar)"></i>a rever</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="separadores">
+            <button class="ativo" data-vista="linhas">Linha a linha</button>
+            <button data-vista="corrido">Texto corrido</button>
+            <button data-vista="json">JSON</button>
+          </div>
+          <div id="vLinhas"><ul class="linhas" id="linhas"></ul>
+            <p class="nota">Pode corrigir qualquer linha clicando no texto — as correções entram no .txt e no .json guardados.</p></div>
+          <div id="vCorrido" class="oculto"><div class="texto-corrido" id="corrido"></div></div>
+          <div id="vJson" class="oculto"><pre class="json" id="json"></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>ArquivoIA · TrOCR + PyLaia · as linhas com confiança abaixo do limiar ficam marcadas para revisão humana</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NOMES = { corpo: "Corpo do registo", margem_esq: "Margem esquerda", margem_dir: "Margem direita" };
+const ORDEM = ["margem_esq", "corpo", "margem_dir"];
+
+let ficheiro = null, urlImagem = null, resultado = null, temporizador = null;
+
+/* ---------- endereço da API ---------- */
+const params = new URLSearchParams(location.search);
+const porOmissao = params.get("api") || localStorage.getItem("arquivoia.api")
+  || (location.protocol.startsWith("http") && location.port === "5050" ? location.origin : "http://localhost:5050");
+// o campo do endereço, o indicador de estado e a ficha das métricas são opcionais:
+// se não existirem no HTML, a página continua a funcionar
+if ($("apiUrl")) {
+  $("apiUrl").value = porOmissao;
+  $("apiUrl").addEventListener("change", () => { localStorage.setItem("arquivoia.api", api()); verificarApi(); });
+}
+const api = () => ($("apiUrl") ? $("apiUrl").value : porOmissao).replace(/\/+$/, "");
+
+function estado(classe, texto) {
+  if ($("ponto")) $("ponto").className = "ponto " + classe;
+  if ($("estadoTexto")) $("estadoTexto").textContent = texto;
+}
+
+async function verificarApi() {
+  estado("", "a verificar…");
+  let m;
+  try {
+    const r = await fetch(api() + "/transcricao/modelos");
+    m = await r.json();
+    if (!r.ok) throw new Error(m.message || r.status);
+  } catch (e) {
+    estado("erro", "API indisponível");
+    if ($("metricas")) $("metricas").innerHTML = `<p class="nota">Não foi possível contactar <code>${esc(api())}</code>.<br>
+      Arranque a API (<code>docker compose up</code> na pasta <code>api/</code>).</p>`;
+    return;
+  }
+  estado("ok", "API ligada");
+  if ($("metricas")) mostrarMetricas(m);
+}
+
+function mostrarMetricas(m) {
+  const t = m.metricas_test || {};
+  const pct = (v) => v == null ? "–" : (v * 100).toFixed(1).replace(".", ",") + "%";
+  const linha = (nome, k, cls = "") => t[k] ? `<tr class="${cls}"><td>${nome}</td><td>${pct(t[k].cer)}</td><td>${pct(t[k].wer)}</td><td>${pct(t[k].cer_corpo)}</td><td>${pct(t[k].cer_margem)}</td></tr>` : "";
+  const ck = m.pylaia_checkpoint || {};
+  $("metricas").innerHTML = `
+    <table class="registo">
+      <tr><th>Modelo</th><th>CER</th><th>WER</th><th>corpo</th><th>margem</th></tr>
+      ${linha("TrOCR", "trocr")}${linha("PyLaia", "pylaia")}${linha("Combinado", "combinado", "destaque")}
+    </table>
+    <p class="nota">Conjunto de teste (${t.trocr ? t.trocr.linhas : "?"} linhas). Limiar de revisão: confiança &lt; ${m.limiar_revisao ?? 0.8}.
+    ${ck.epoca ? `PyLaia: época ${ck.epoca} de ${ck.epocas_treinadas}.` : ""}
+    ${m.criado ? `Modelos exportados em ${new Date(m.criado).toLocaleDateString("pt-PT")}.` : ""}</p>`;
+}
+
+/* ---------- escolha do ficheiro ---------- */
+const entrega = $("entrega");
+entrega.addEventListener("click", (e) => { if (e.target !== $("ficheiro")) $("ficheiro").click(); });
+entrega.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("ficheiro").click(); });
+$("ficheiro").addEventListener("change", (e) => { escolher(e.target.files[0]); e.target.value = ""; });  // permite escolher o mesmo ficheiro outra vez
+["dragenter", "dragover"].forEach((ev) => entrega.addEventListener(ev, (e) => { e.preventDefault(); entrega.classList.add("sobre"); }));
+["dragleave", "drop"].forEach((ev) => entrega.addEventListener(ev, (e) => { e.preventDefault(); entrega.classList.remove("sobre"); }));
+entrega.addEventListener("drop", (e) => escolher(e.dataTransfer.files[0]));
+
+function escolher(f) {
+  if (!f) return;
+  ficheiro = f;
+  if (urlImagem) URL.revokeObjectURL(urlImagem);
+  urlImagem = URL.createObjectURL(f);
+  const mini = $("miniatura");
+  mini.style.display = "block";
+  mini.querySelector("img").src = urlImagem;
+  mini.querySelector("img").onerror = () => { mini.querySelector("img").style.display = "none"; };
+  mini.querySelector("img").style.display = "";
+  mini.querySelector("div").textContent = `${f.name} · ${(f.size / 1024 / 1024).toFixed(1)} MB`;
+  $("transcrever").disabled = false;
+  $("aviso").textContent = "";
+}
+
+/* ---------- pedido ---------- */
+$("transcrever").addEventListener("click", transcrever);
+
+async function transcrever() {
+  if (!ficheiro) return;
+  const modo = document.querySelector("input[name=modo]:checked").value;
+  const dados = new FormData();
+  dados.append("imagem", ficheiro);
+
+  $("aviso").textContent = "";
+  $("transcrever").disabled = true;
+  mostrar("espera");
+  const inicio = Date.now();
+  temporizador = setInterval(() => {
+    const s = Math.floor((Date.now() - inicio) / 1000);
+    $("relogio").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }, 250);
+
+  try {
+    const r = await fetch(`${api()}/transcricao/${modo}`, { method: "POST", body: dados });
+    const corpo = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = corpo.message || corpo.errors;
+      throw new Error(msg ? (typeof msg === "string" ? msg : JSON.stringify(msg)) : `erro ${r.status}`);
+    }
+    resultado = corpo;
+    resultado.ficheiro = ficheiro.name;
+    desenhar();
+    mostrar("resultado");
+  } catch (e) {
+    $("aviso").textContent = "Falhou: " + (e.message === "Failed to fetch" ? "a API não respondeu (está ligada?)" : e.message);
+    mostrar(resultado ? "resultado" : "vazio");
+  } finally {
+    clearInterval(temporizador);
+    $("transcrever").disabled = false;
+  }
+}
+
+function mostrar(qual) {
+  ["vazio", "espera", "resultado"].forEach((id) => $(id).classList.toggle("oculto", id !== qual));
+}
+
+/* ---------- resultado ---------- */
+function desenhar() {
+  const r = resultado;
+  const linhas = r.linhas || [];
+  $("cota").textContent = `${r.ficheiro} · ${r.modo === "combinado" ? "TrOCR + PyLaia" : "TrOCR"}`;
+  $("rLinhas").textContent = r.n_linhas;
+  $("rRever").textContent = r.n_rever;
+  const media = linhas.length ? linhas.reduce((a, l) => a + (l.confianca || 0), 0) / linhas.length : null;
+  $("rConf").textContent = media == null ? "–" : Math.round(media * 100) + "%";
+  $("rTempo").textContent = r.segundos != null ? String(r.segundos).replace(".", ",") : "–";
+
+  // lista ordenada: margem esquerda, corpo, margem direita
+  linhas.forEach((l, i) => { l._i = i; });
+  const ul = $("linhas"); ul.innerHTML = "";
+  for (const tipo of ORDEM) {
+    const grupo = linhas.filter((l) => l.tipo === tipo);
+    if (!grupo.length) continue;
+    ul.insertAdjacentHTML("beforeend", `<li class="grupo">${NOMES[tipo] || tipo}</li>`);
+    for (const l of grupo) ul.appendChild(itemLinha(l));
+  }
+  desenharFolio(linhas);
+  atualizarTextos();
+  trocarVista("linhas");
+}
+
+function itemLinha(l) {
+  const li = document.createElement("li");
+  li.className = "ln" + (l.rever ? " rever" : "");
+  li.dataset.i = l._i;
+  const c = l.confianca ?? 0;
+  let alt = "";
+  if (resultado.modo === "combinado" && (l.trocr || l.pylaia)) {
+    alt = `<div class="alt">
+      <div><span class="${l.origem === "trocr" ? "esc" : ""}">TrOCR</span>${esc(l.trocr || "")}</div>
+      <div><span class="${l.origem === "pylaia" ? "esc" : ""}">PyLaia</span>${esc(l.pylaia || "")}</div></div>`;
+  }
+  li.innerHTML = `
+    <div class="num">${String(l.linha).padStart(2, "0")}</div>
+    <div class="texto" contenteditable="true" spellcheck="false">${esc(l.texto || "")}</div>
+    <div class="conf">${Math.round(c * 100)}%<div class="barra"><div style="width:${Math.round(c * 100)}%"></div></div>
+      ${l.rever ? '<span class="carimbo">rever</span>' : ""}</div>${alt}`;
+  const txt = li.querySelector(".texto");
+  txt.addEventListener("input", () => {
+    l.corrigido = txt.textContent;
+    txt.classList.toggle("editada", l.corrigido !== l.texto);
+    atualizarTextos();
+  });
+  li.addEventListener("mouseenter", () => realcar(l._i, false));
+  li.addEventListener("mouseleave", () => realcar(null));
+  return li;
+}
+
+function desenharFolio(linhas) {
+  const mold = $("moldura"); mold.innerHTML = "";
+  const img = new Image();
+  img.alt = "página";
+  img.onload = () => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    for (const l of linhas) {
+      if (!l.caixa || l.caixa.length < 4) continue;
+      const [x0, y0, x1, y1] = l.caixa;
+      const rc = document.createElementNS(ns, "rect");
+      rc.setAttribute("x", x0); rc.setAttribute("y", y0);
+      rc.setAttribute("width", x1 - x0); rc.setAttribute("height", y1 - y0);
+      rc.dataset.i = l._i;
+      rc.classList.toggle("rever", !!l.rever);
+      rc.classList.toggle("margem", l.tipo !== "corpo");
+      const t = document.createElementNS(ns, "title");
+      t.textContent = `${NOMES[l.tipo] || l.tipo} · linha ${l.linha} · ${Math.round((l.confianca || 0) * 100)}%`;
+      rc.appendChild(t);
+      rc.addEventListener("mouseenter", () => realcar(l._i, true));
+      rc.addEventListener("mouseleave", () => realcar(null));
+      svg.appendChild(rc);
+    }
+    mold.appendChild(svg);
+  };
+  img.onerror = () => {
+    mold.innerHTML = `<div class="sem-imagem">O browser não consegue mostrar este formato (TIFF?).<br>A transcrição está ao lado.</div>`;
+  };
+  img.src = urlImagem;
+  mold.appendChild(img);
+}
+
+function realcar(i, rolar) {
+  document.querySelectorAll(".folio rect").forEach((r) => r.classList.toggle("ativa", r.dataset.i == i));
+  document.querySelectorAll(".ln").forEach((li) => {
+    const a = li.dataset.i == i;
+    li.classList.toggle("ativa", a);
+    if (a && rolar) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+
+const textoFinal = (l) => l.corrigido ?? l.texto ?? "";
+
+function textoCompleto() {
+  const ls = resultado.linhas || [];
+  return ORDEM.map((tipo) => {
+    const g = ls.filter((l) => l.tipo === tipo);
+    return g.length ? `[${NOMES[tipo] || tipo}]\n` + g.map(textoFinal).join("\n") : "";
+  }).filter(Boolean).join("\n\n");
+}
+
+function jsonFinal() {
+  const copia = JSON.parse(JSON.stringify(resultado, (k, v) => (k === "_i" ? undefined : v)));
+  copia.texto_corpo = (resultado.linhas || []).filter((l) => l.tipo === "corpo").map(textoFinal).join("\n");
+  return copia;
+}
+
+function atualizarTextos() {
+  $("corrido").textContent = textoCompleto();
+  $("json").textContent = JSON.stringify(jsonFinal(), null, 2);
+}
+
+/* ---------- separadores e exportação ---------- */
+document.querySelectorAll(".separadores button").forEach((b) => b.addEventListener("click", () => trocarVista(b.dataset.vista)));
+function trocarVista(v) {
+  document.querySelectorAll(".separadores button").forEach((b) => b.classList.toggle("ativo", b.dataset.vista === v));
+  $("vLinhas").classList.toggle("oculto", v !== "linhas");
+  $("vCorrido").classList.toggle("oculto", v !== "corrido");
+  $("vJson").classList.toggle("oculto", v !== "json");
+}
+
+const base = () => (resultado.ficheiro || "pagina").replace(/\.[^.]+$/, "");
+function baixar(nome, conteudo, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("baixarTxt").addEventListener("click", () => baixar(`${base()}_${resultado.modo}.txt`, textoCompleto(), "text/plain;charset=utf-8"));
+$("baixarJson").addEventListener("click", () => baixar(`${base()}_${resultado.modo}.json`, JSON.stringify(jsonFinal(), null, 2), "application/json"));
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(textoCompleto()); $("copiar").textContent = "Copiado ✓"; }
+  catch { $("copiar").textContent = "Não foi possível copiar"; }
+  setTimeout(() => ($("copiar").textContent = "Copiar texto"), 1500);
+});
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+verificarApi();
+</script>
+</body>
+</html>
