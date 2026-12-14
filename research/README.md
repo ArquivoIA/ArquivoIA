@@ -5,15 +5,17 @@ Reconhecimento de texto manuscrito (HTR) em registos paroquiais portugueses (bat
 - **TrOCR** (baseline, Transformer), no ambiente `arquivoia`.
 - **PyLaia** (CNN + BLSTM + CTC), no ambiente `pylaia`.
 
+Combina depois os dois modelos. Resultados no teste (CER): TrOCR 13,48%, PyLaia 19,20%, combinado **12,19%**. Ver o [README do projeto](../README.md) e o [relatório](../docs/Relat%C3%B3rio_DL.pdf).
+
+Tudo aqui foi feito para correr no **Windows (Anaconda Prompt)**, no servidor com GPU. Para usar os modelos já treinados não é preciso nada disto: basta a [API](../api/README.md).
+
 ## Estrutura
 
 ```text
 research/
-├── env/                     ambientes e versões
-│   ├── arquivoia.yaml           dependências do env arquivoia
-│   ├── pylaia.yaml              dependências do env pylaia (torch 1.13.1 + CUDA 11.7)
-│   ├── versoes_env.py           mostra as versões instaladas e gera o lock
-│   └── lock/                    <env>.yaml com as versões fixadas (gerado pelo versoes_env.py)
+├── env/                     ambientes conda, com as versões fixadas
+│   ├── arquivoia.yaml           env arquivoia (Python 3.12: TrOCR, Kraken, avaliação)
+│   └── pylaia.yaml              env pylaia (Python 3.10: PyLaia, torch 1.13.1 + CUDA 11.7)
 │
 ├── pipeline/                comum aos dois modelos (env arquivoia)
 │   ├── paths.py                 TODOS os caminhos e a regra treino/val/teste
@@ -24,14 +26,14 @@ research/
 │
 ├── train/
 │   ├── trocr/    train.py  hp_search.py  predict.py  transcrever.py     (env arquivoia)
-│   └── pylaia/   check_cuda.py  prepare_dataset.py  train.py  predict.py   (env pylaia)
+│   └── pylaia/   check_cuda.py  prepare_dataset.py  train.py  predict.py  ler_linhas.py   (env pylaia)
 │
 ├── evaluation/   avaliar.py  graficos_trocr.py  revisao.py  pos_correcao.py  graficos_relatorio.py   (env arquivoia)
 │
 ├── dataset/   (fora do git)  páginas originais: dataset/<Tipo>/<registo>/{images,labels}
 ├── data/      (fora do git)  tudo o que o pipeline gera
 ├── models/    (fora do git)  checkpoints; só o blla.pt (segmentação do Kraken) está no git
-└── results/   (fora do git)  predictions_<modelo>_<conjunto>.tsv e avaliacao_<conjunto>.json
+└── results/   (fora do git)  previsões, avaliacao_<conjunto>.json, combinacao.json e relatorio/ (gráficos)
 ```
 
 O `limpeza-dados.ipynb` faz o mesmo que o `pipeline/limpeza_dados.py`, em versão notebook.
@@ -84,8 +86,7 @@ python evaluation\revisao.py
 - `pos_correcao.py` combina o TrOCR e o PyLaia (usa o PyLaia nas linhas em que o TrOCR inventa texto) e pode corrigir palavras com um léxico das labels de treino. Escolhe as regras na validação e só depois aplica ao teste; grava `results\predictions_combinado_<conjunto>.tsv` e `results\pos_correcao_test.tsv` com as linhas alteradas.
 - `revisao.py` grava `results\revisao_test\index.html`: abre no browser para ver as linhas suspeitas com a imagem e o que cada modelo leu.
 - Sempre que a segmentação mudar, repete tudo a partir de `segmentation.py --refazer` (os recortes, o split e os modelos dependem dela).
-
-No fim, guarda as versões dos ambientes (secção 1).
+- `graficos_relatorio.py` grava os gráficos e as tabelas do relatório em `results\relatorio\` (as figuras principais estão copiadas em `docs/figuras/`).
 
 ## 1. Ambientes
 
@@ -96,23 +97,9 @@ conda env create -f env\arquivoia.yaml
 conda env create -f env\pylaia.yaml
 ```
 
-Depois de instalar ou atualizar pacotes, guarda as versões fixadas. Tens de ativar cada env antes:
+Os yaml têm as versões exatas usadas no treino, por isso os ambientes ficam iguais aos do servidor.
 
-```bat
-conda activate arquivoia
-python env\versoes_env.py --yaml      &REM -> env\lock\arquivoia.yaml
-
-conda activate pylaia
-python env\versoes_env.py --yaml      &REM -> env\lock\pylaia.yaml
-```
-
-Sem `--yaml`, o script só mostra a tabela das versões instaladas. Avisa também quando uma versão instalada é diferente da que o yaml pede.
-
-Para recriar um ambiente exatamente com essas versões:
-
-```bat
-conda env create -f env\lock\pylaia.yaml
-```
+São precisos dois ambientes porque o PyLaia 1.1.2 só funciona com Python 3.10 e torch 1.13. O TrOCR e o Kraken usam versões mais recentes.
 
 ## 2. Dados de entrada
 
